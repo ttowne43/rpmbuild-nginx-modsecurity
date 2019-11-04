@@ -61,8 +61,9 @@ find . -type f -iname 'ngx_http_modsecurity_module.so' -exec cp {} ~/rpmbuild/BU
 #Build RPM package
 #rpm spec file  nginx-modsecurity.spec
 #cd /root/rpmbuild/SPECS
+cp nginx-modsecurity.spec ~/rpmbuild/SPECS
 cd ~/rpmbuild/SPECS
 #create file
 #nginx-modsecurity.spec
 rpmbuild -ba nginx-modsecurity.spec
-
+scp ~/rpmbuild/RPMS/x86_64/nginx-modsecurity3-centos7-3.0.3-*.x86_64.rpm scadmin@172.20.1.241:/usr/share/nginx/html/repos/centos/7/softchoice/Packages/
