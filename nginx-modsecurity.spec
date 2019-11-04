@@ -1,11 +1,11 @@
 Name: nginx-modsecurity3-centos7
 Version: 3.0.3
-Release: 1
+Release: 2
 Group: Applications/System
 BuildArch: x86_64
 Summary: modsecurity for nginx
 License: GPL
-
+Requires:          nginx
 %description
 Brief description of software package.
 Provides: libmodsecurity.so.3 nginx-modsecurity
@@ -37,3 +37,12 @@ ldconfig
 
 %files
 /*
+
+%changelog
+* Tue Oct 15 2019 Tom Towne <tom.towne@softchoice.com> - 3.0.3-2
+- Added Requires: nginx
+
+* Tue Oct 15 2019 Tom Towne <tom.towne@softchoice.com> - 3.0.3-1
+- Initial build
+
+
