@@ -16,7 +16,8 @@ rm -f rpmbuild/BUILD/libmodsecurity.so.3.*
 rm -f rpmbuild/BUILD/ngx_http_modsecurity_module.so
 rm -f nginx-1.1*.src.rpm
 rm -fr nginx-1.1*
-yumdownloader --source nginx
+#yumdownloader --source nginx
+yumdownloader --source nginx --disablerepo=google-cloud-sdk
 rpm -i nginx-1.1*.src.rpm
 
 #libModSecurity
@@ -42,7 +43,7 @@ git clone --depth 1 https://github.com/SpiderLabs/ModSecurity-nginx.git
 #unpack correct version from rpm package
 #tar zxf /root/rpmbuild/SOURCES/nginx-1.12.2.tar.gz
 #cd nginx-1.12.2/
-tar zxf /root/rpmbuild/SOURCES/nginx-1.*.tar.gz
+tar zxf ~/rpmbuild/SOURCES/nginx-1.*.tar.gz
 cd nginx-1.*
 #generate build string
 #nginx -V 2>&1 | grep 'configure arguments' | sed "s#configure arguments:#./configure --add-dynamic-module=../ModSecurity-nginx #g" 
@@ -54,8 +55,8 @@ make modules
 #mkdir -p /root/rpmbuild/BUILD
 cd ~/
 mkdir -p ~/rpmbuild/BUILD
-find . -type f -iname 'libmodsecurity.so.3.*' -exec cp {} /root/rpmbuild/BUILD \;
-find . -type f -iname 'ngx_http_modsecurity_module.so' -exec cp {} /root/rpmbuild/BUILD \;
+find . -type f -iname 'libmodsecurity.so.3.*' -exec cp {} ~/rpmbuild/BUILD \;
+find . -type f -iname 'ngx_http_modsecurity_module.so' -exec cp {} ~/rpmbuild/BUILD \;
 
 #Build RPM package
 #rpm spec file  nginx-modsecurity.spec
