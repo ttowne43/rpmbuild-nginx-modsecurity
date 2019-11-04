@@ -1,0 +1,67 @@
+#/bin/bash
+#From https://github.com/SpiderLabs/ModSecurity/wiki/Compilation-recipes-for-v3.x#centos-7-rpm
+
+#Install needed packages:
+#yum -y install epel-release
+#yum -y install nginx
+#yumdownloader --source nginx
+#yum install -y git rpm-build gperftools-devel openssl-devel pcre-devel zlib-devel \
+#GeoIP-devel gd-devel perl-devel libxslt-devel perl-ExtUtils-Embed.noarch gcc gcc-c++ 
+cd ~
+#clean all
+rm -rf nginx/
+rm -rf ModSecurity-nginx
+rm -rf ModSecurity
+rm -f rpmbuild/BUILD/libmodsecurity.so.3.*
+rm -f rpmbuild/BUILD/ngx_http_modsecurity_module.so
+rm -f nginx-1.1*.src.rpm
+rm -fr nginx-1.1*
+yumdownloader --source nginx
+rpm -i nginx-1.1*.src.rpm
+
+#libModSecurity
+#yum install -y git rpm-build gperftools-devel openssl-devel pcre-devel zlib-devel \
+#GeoIP-devel gd-devel perl-devel libxslt-devel perl-ExtUtils-Embed.noarch gcc gcc-c++ autoconf automake libtool
+# Clone modsecurity repository & compile modsecurity connector
+
+git clone --depth 1 -b v3/master --single-branch https://github.com/SpiderLabs/ModSecurity
+cd ModSecurity
+git submodule init
+git submodule update
+./build.sh
+./configure
+make -j2
+#takes about 15 minutes
+make install
+
+#nginx connector
+#cd /root
+cd ~/
+mkdir nginx
+git clone --depth 1 https://github.com/SpiderLabs/ModSecurity-nginx.git
+#unpack correct version from rpm package
+#tar zxf /root/rpmbuild/SOURCES/nginx-1.12.2.tar.gz
+#cd nginx-1.12.2/
+tar zxf /root/rpmbuild/SOURCES/nginx-1.*.tar.gz
+cd nginx-1.*
+#generate build string
+#nginx -V 2>&1 | grep 'configure arguments' | sed "s#configure arguments:#./configure --add-dynamic-module=../ModSecurity-nginx #g" 
+# if looks good, compile
+
+nginx -V 2>&1 | grep 'configure arguments' | sed "s#configure arguments:#./configure --add-dynamic-module=../ModSecurity-nginx #g" |bash
+make modules
+#cd /root
+#mkdir -p /root/rpmbuild/BUILD
+cd ~/
+mkdir -p ~/rpmbuild/BUILD
+find . -type f -iname 'libmodsecurity.so.3.*' -exec cp {} /root/rpmbuild/BUILD \;
+find . -type f -iname 'ngx_http_modsecurity_module.so' -exec cp {} /root/rpmbuild/BUILD \;
+
+#Build RPM package
+#rpm spec file  nginx-modsecurity.spec
+#cd /root/rpmbuild/SPECS
+cd ~/rpmbuild/SPECS
+#create file
+#nginx-modsecurity.spec
+rpmbuild -ba nginx-modsecurity.spec
+
