@@ -45,7 +45,7 @@ make install
 
 #nginx connector
 #cd /root
-echo -e ${GRN}Git compile and install the nginx connector${NC}
+echo -e ${GRN}Git compile and install the nginx connector module${NC}
 cd ~/
 mkdir nginx
 git clone --depth 1 https://github.com/SpiderLabs/ModSecurity-nginx.git
@@ -62,7 +62,7 @@ nginx -V 2>&1 | grep 'configure arguments' | sed "s#configure arguments:#./confi
 make modules
 #cd /root
 #mkdir -p /root/rpmbuild/BUILD
-echo -e ${GRN}Copy the spec file and build the rpm${NC}
+echo -e ${GRN}Copy the raw module files to rpmbuild/BUILD${NC}
 cd ~/
 mkdir -p ~/rpmbuild/BUILD
 find . -type f -iname 'libmodsecurity.so.3.*' -exec cp {} ~/rpmbuild/BUILD \;
@@ -71,9 +71,12 @@ find . -type f -iname 'ngx_http_modsecurity_module.so' -exec cp {} ~/rpmbuild/BU
 #Build RPM package
 #rpm spec file  nginx-modsecurity.spec
 #cd /root/rpmbuild/SPECS
+echo -e ${GRN}Copy the spec file and build the rpm${NC}
 cp $WORKING_DIR/nginx-modsecurity.spec ~/rpmbuild/SPECS
 cd ~/rpmbuild/SPECS
 #create file
 #nginx-modsecurity.spec
 rpmbuild -ba nginx-modsecurity.spec
+echo -e ${GRN}Copy the rpm artifact to 172.20.1.241 repo${NC}
 scp ~/rpmbuild/RPMS/x86_64/nginx-modsecurity3-centos7-3.0.3-*.x86_64.rpm scadmin@172.20.1.241:/usr/share/nginx/html/repos/centos/7/softchoice/Packages/
+echo -e ${GRN}Finished${NC}
