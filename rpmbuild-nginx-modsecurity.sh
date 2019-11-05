@@ -1,4 +1,9 @@
 #/bin/bash
+RED='\033[0;31m'
+GRN='\033[0;32m'
+NC='\033[0m' # No Color
+WORKING_DIR=`pwd`
+
 #From https://github.com/SpiderLabs/ModSecurity/wiki/Compilation-recipes-for-v3.x#centos-7-rpm
 
 #Install needed packages:
@@ -9,6 +14,7 @@
 #GeoIP-devel gd-devel perl-devel libxslt-devel perl-ExtUtils-Embed.noarch gcc gcc-c++ 
 cd ~
 #clean all
+echo -e ${GRN}Clean the last install${NC}
 rm -rf nginx/
 rm -rf ModSecurity-nginx
 rm -rf ModSecurity
@@ -17,6 +23,7 @@ rm -f rpmbuild/BUILD/ngx_http_modsecurity_module.so
 rm -f nginx-1.1*.src.rpm
 rm -fr nginx-1.1*
 #yumdownloader --source nginx
+echo -e ${GRN}Download the src rpm${NC}
 yumdownloader --source nginx --disablerepo=google-cloud-sdk
 rpm -i nginx-1.1*.src.rpm
 
@@ -24,6 +31,7 @@ rpm -i nginx-1.1*.src.rpm
 #yum install -y git rpm-build gperftools-devel openssl-devel pcre-devel zlib-devel \
 #GeoIP-devel gd-devel perl-devel libxslt-devel perl-ExtUtils-Embed.noarch gcc gcc-c++ autoconf automake libtool
 # Clone modsecurity repository & compile modsecurity connector
+echo -e ${GRN}Git compile and install libModSecurity${NC}
 
 git clone --depth 1 -b v3/master --single-branch https://github.com/SpiderLabs/ModSecurity
 cd ModSecurity
@@ -37,6 +45,7 @@ make install
 
 #nginx connector
 #cd /root
+echo -e ${GRN}Git compile and install the nginx connector${NC}
 cd ~/
 mkdir nginx
 git clone --depth 1 https://github.com/SpiderLabs/ModSecurity-nginx.git
@@ -53,6 +62,7 @@ nginx -V 2>&1 | grep 'configure arguments' | sed "s#configure arguments:#./confi
 make modules
 #cd /root
 #mkdir -p /root/rpmbuild/BUILD
+echo -e ${GRN}Copy the spec file and build the rpm${NC}
 cd ~/
 mkdir -p ~/rpmbuild/BUILD
 find . -type f -iname 'libmodsecurity.so.3.*' -exec cp {} ~/rpmbuild/BUILD \;
@@ -61,7 +71,7 @@ find . -type f -iname 'ngx_http_modsecurity_module.so' -exec cp {} ~/rpmbuild/BU
 #Build RPM package
 #rpm spec file  nginx-modsecurity.spec
 #cd /root/rpmbuild/SPECS
-cp nginx-modsecurity.spec ~/rpmbuild/SPECS
+cp $WORKING_DIR/nginx-modsecurity.spec ~/rpmbuild/SPECS
 cd ~/rpmbuild/SPECS
 #create file
 #nginx-modsecurity.spec
