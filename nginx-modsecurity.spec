@@ -1,6 +1,6 @@
 Name: nginx-modsecurity3-centos7
 Version: 3.0.3
-Release: 4
+Release: 3
 Group: Applications/System
 BuildArch: x86_64
 Summary: modsecurity for nginx
@@ -39,6 +39,9 @@ ldconfig
 /*
 
 %changelog
+* Tue Oct 15 2019 Tom Towne <tom.towne@softchoice.com> - 3.0.3-3
+- new version of nginx 
+
 * Tue Oct 15 2019 Tom Towne <tom.towne@softchoice.com> - 3.0.3-2
 - Added Requires: nginx
 
